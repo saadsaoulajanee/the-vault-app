@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Vault V4.5.5</title>
+<title>The Vault V4.5.6</title>
 <meta name="theme-color" content="#13071e">
 <link rel="manifest" href="./manifest.webmanifest?v=404">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/vault-icon-192.png?v=404">
@@ -1103,7 +1103,7 @@ body[data-theme="dark"] .panel-day-tabs button.day-toggle.active .day-toggle-sta
  .topright .vault-header-icon{width:30px!important;min-width:30px!important;flex-basis:30px!important}
 }
 
-/* The Vault V4.5.5 tools */
+/* The Vault V4.5.6 tools */
 .auto-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .auto-cost-grid .field{min-width:0;margin:0}.episode-cost-overrides{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .production-workspace-action,.filmography-research-bar,.research-lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -1179,7 +1179,7 @@ body[data-theme="dark"] .panel-day-tabs button.day-toggle.active .day-toggle-sta
 @container (max-width:270px){.convention-overview-card .convention-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.convention-overview-card .convention-card-actions .convention-delete-icon{justify-self:end}}
 </style></head>
 <body><div class="app">
-<header class="top"><div class="brand"><div class="logo" aria-hidden="true"></div><div>The Vault <span class="muted" style="font-weight:600;font-size:13px">V4.5.5</span></div></div><div class="topright"><span class="pill" id="syncStatus">Offline-first • not signed in</span><button class="btn secondary small vault-header-icon" id="searchVaultBtn" onclick="openVaultSearch()" aria-label="Search The Vault" title="Search The Vault">⌕</button><button class="btn secondary small" id="quickNotesBtn" onclick="openQuickNotes()">📝 Notes</button><button class="btn secondary small vault-header-icon" id="themeBtn" title="Switch theme" aria-label="Switch theme">☾</button><button type="button" class="btn secondary small vault-header-icon" id="vaultToolsBtn" onclick="openVaultTools()" title="Tools" aria-label="Tools">⚙</button><div class="vault-hidden-tools" hidden><button id="exportBtn">Export backup</button><button id="importBtn">Import backup</button><button id="cloudBtn">Account & sync</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div></header>
+<header class="top"><div class="brand"><div class="logo" aria-hidden="true"></div><div>The Vault <span class="muted" style="font-weight:600;font-size:13px">V4.5.6</span></div></div><div class="topright"><span class="pill" id="syncStatus">Offline-first • not signed in</span><button class="btn secondary small vault-header-icon" id="searchVaultBtn" onclick="openVaultSearch()" aria-label="Search The Vault" title="Search The Vault">⌕</button><button class="btn secondary small" id="quickNotesBtn" onclick="openQuickNotes()">📝 Notes</button><button class="btn secondary small vault-header-icon" id="themeBtn" title="Switch theme" aria-label="Switch theme">☾</button><button type="button" class="btn secondary small vault-header-icon" id="vaultToolsBtn" onclick="openVaultTools()" title="Tools" aria-label="Tools">⚙</button><div class="vault-hidden-tools" hidden><button id="exportBtn">Export backup</button><button id="importBtn">Import backup</button><button id="cloudBtn">Account & sync</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div></header>
 <nav class="nav" id="nav">
 <button class="active" data-view="home">⌂ Dashboard</button><button data-view="episodes">▣ Episodes</button><button data-view="guests">👤 Guests</button><button data-view="interview">☷ Studio</button><button data-view="hub">✧ Convention Hub</button><button data-view="day">🎬 Convention Day</button><button data-view="kpis">📊 KPIs</button><button data-view="budget">💶 Budget</button><button data-view="venues">📍 Venues</button>
 </nav>
@@ -2911,7 +2911,7 @@ function managePanels(conventionId){
  showModal("Manage panels & activities",`<p class="sub">Build your complete stage schedule. Every activity has a flexible duration and optional guests.</p><div class="sectionhead"><h3>Panels & activities</h3><button type="button" class="btn blue small" onclick="addConventionPanel('${c.id}')">＋ Add activity</button></div>${c.panels.slice().sort((a,b)=>(a.day||"").localeCompare(b.day||"")||(a.time||"").localeCompare(b.time||"")).map(p=>`<div class="episode"><div class="epbody"><b>${esc(p.title||"Untitled activity")}</b><div class="epmeta">${esc(p.kind||"Panel")} · ${activityDuration(p.duration)} min · ${esc(p.day||"Day not set")} · ${esc(p.time||"Time not set")}${p.time?`–${esc(addMinutesToTime(p.time,activityDuration(p.duration)))}`:""}${p.room?" · "+esc(p.room):""} · ${(p.guestIds||[]).map(id=>esc(db.guests.find(g=>g.id===id)?.name||"")).filter(Boolean).join(", ")||"No guests selected"} · ${panelQuestions(p).length} questions</div></div><div class="epactions"><button class="btn secondary small" onclick="editConventionPanel('${c.id}','${p.id}')">Edit</button><button class="btn danger small" onclick="deleteConventionPanel('${c.id}','${p.id}')">Delete</button></div></div>`).join("")||'<div class="empty">No panels or activities added yet.</div>'}<div class="row" style="margin-top:14px"><button class="btn secondary" onclick="closeModal()">Done</button></div>`);
 }
 function addConventionPanel(conventionId){editConventionPanel(conventionId,null)}
-function activityKinds(current){return [...new Set(["Panel","Quiz","Lottery / raffle","Auction","Opening ceremony","Closing ceremony","Meal / break","Travel","Press interview","Other",current].filter(Boolean))]}
+function activityKinds(current){return [...new Set(["Panel","Quiz","Lottery / raffle","Auction","Opening ceremony","Closing ceremony","Meal / break","Press interview","Other",current].filter(Boolean))]}
 function activityTitleForType(title,previous,next){const value=String(title||"").trim();const prefix=String(previous||"");const suffix=value===prefix?"":value.startsWith(prefix+" ")?value.slice(prefix.length).trim():value;return next+" "+suffix}
 function activityDuration(value){const n=Number(value);return Number.isInteger(n)&&n>0&&n<=1440?n:30}
 function enforcePanelDuration(){
