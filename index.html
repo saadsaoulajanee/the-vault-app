@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Vault V4.6.2</title>
+<title>The Vault V4.6.3</title>
 <meta name="theme-color" content="#13071e">
 <link rel="manifest" href="./manifest.webmanifest?v=404">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/vault-icon-192.png?v=404">
@@ -1103,7 +1103,7 @@ body[data-theme="dark"] .panel-day-tabs button.day-toggle.active .day-toggle-sta
  .topright .vault-header-icon{width:30px!important;min-width:30px!important;flex-basis:30px!important}
 }
 
-/* The Vault V4.6.2 tools */
+/* The Vault V4.6.3 tools */
 .auto-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .auto-cost-grid .field{min-width:0;margin:0}.episode-cost-overrides{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .production-workspace-action,.filmography-research-bar,.research-lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
@@ -1181,7 +1181,7 @@ body[data-theme="dark"] .panel-day-tabs button.day-toggle.active .day-toggle-sta
 </style>
 </head>
 <body><div class="app">
-<header class="top"><div class="brand"><div class="logo" aria-hidden="true"></div><div>The Vault <span class="muted" style="font-weight:600;font-size:13px">V4.6.2</span></div></div><div class="topright"><span class="pill" id="syncStatus">Offline-first • not signed in</span><button class="btn secondary small vault-header-icon" id="searchVaultBtn" onclick="openVaultSearch()" aria-label="Search The Vault" title="Search The Vault">⌕</button><button class="btn secondary small" id="quickNotesBtn" onclick="openQuickNotes()">📝 Notes</button><button class="btn secondary small vault-header-icon" id="themeBtn" title="Switch theme" aria-label="Switch theme">☾</button><button type="button" class="btn secondary small vault-header-icon" id="vaultToolsBtn" onclick="openVaultTools()" title="Tools" aria-label="Tools">⚙</button><div class="vault-hidden-tools" hidden><button id="exportBtn">Export backup</button><button id="importBtn">Import backup</button><button id="cloudBtn">Account & sync</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div></header>
+<header class="top"><div class="brand"><div class="logo" aria-hidden="true"></div><div>The Vault <span class="muted" style="font-weight:600;font-size:13px">V4.6.3</span></div></div><div class="topright"><span class="pill" id="syncStatus">Offline-first • not signed in</span><button class="btn secondary small vault-header-icon" id="searchVaultBtn" onclick="openVaultSearch()" aria-label="Search The Vault" title="Search The Vault">⌕</button><button class="btn secondary small" id="quickNotesBtn" onclick="openQuickNotes()">📝 Notes</button><button class="btn secondary small vault-header-icon" id="themeBtn" title="Switch theme" aria-label="Switch theme">☾</button><button type="button" class="btn secondary small vault-header-icon" id="vaultToolsBtn" onclick="openVaultTools()" title="Tools" aria-label="Tools">⚙</button><div class="vault-hidden-tools" hidden><button id="exportBtn">Export backup</button><button id="importBtn">Import backup</button><button id="cloudBtn">Account & sync</button></div><input id="importFile" type="file" accept="application/json,.json" hidden></div></header>
 <nav class="nav" id="nav">
 <button class="active" data-view="home">⌂ Dashboard</button><button data-view="episodes">▣ Episodes</button><button data-view="guests">👤 Guests</button><button data-view="interview">☷ Studio</button><button data-view="hub">✧ Convention Hub</button><button data-view="day">🎬 Convention Day</button><button data-view="kpis">📊 KPIs</button><button data-view="budget">💶 Budget</button><button data-view="venues">📍 Venues</button>
 </nav>
@@ -1732,7 +1732,7 @@ localStorage.setItem("vault03",JSON.stringify(db));
 function applyTheme(){let p=db.settings?.theme||"system",dark=p==="dark"||(p==="system"&&window.matchMedia?.("(prefers-color-scheme: dark)").matches);document.body.dataset.theme=dark?"dark":"light";let b=document.getElementById("themeBtn");if(b){b.textContent=dark?"☀":"☾";b.title="Theme: "+p+" (tap to change)"}}
 function cycleTheme(){db.settings=db.settings||{};db.settings.theme=({system:"dark",dark:"light",light:"system"})[db.settings.theme||"system"];save();applyTheme()}
 
-function render(){if(view==="youtube")view="home";document.querySelectorAll("#mobileNav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));let m=document.getElementById("main");if(view==="home")m.innerHTML=home();if(view==="episodes")m.innerHTML=episodes();if(view==="guests"){m.innerHTML=guestsView();drawGuestDirectory();}if(view==="hub")m.innerHTML=hub();if(view==="interview")m.innerHTML=studio();if(view==="day")m.innerHTML=day();if(view==="kpis")m.innerHTML=kpis();if(view==="budget")m.innerHTML=budgetView();if(view==="venues")m.innerHTML=venuesView();bind();applyTheme();upgradeVaultSelects(document)}
+function render(){if(view==="youtube")view="home";document.querySelectorAll("#mobileNav button[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view));let m=document.getElementById("main");if(view==="home")m.innerHTML=home();if(view==="episodes")m.innerHTML=episodes();if(view==="guests"){m.innerHTML=guestsView();drawGuestDirectory();}if(view==="hub")m.innerHTML=hub();if(view==="interview")m.innerHTML=studio();if(view==="day")renderDayWorkspace(m);if(view==="kpis")m.innerHTML=kpis();if(view==="budget")m.innerHTML=budgetView();if(view==="venues")m.innerHTML=venuesView();bind();applyTheme();upgradeVaultSelects(document)}
 function home(){
  let count=n=>db.episodes.filter(e=>e.status===n).length;
  let active=db.episodes.filter(e=>![8,10].includes(e.status));
@@ -2449,9 +2449,23 @@ function updateConventionSetupConfig(conventionId,key,value){
 }
 function conventionTaskRows(c,conventionId,list){
  const tasks=list==='preCon'?c.preConTasks:c.setupTasks;
- return `<div class="day-checklist task-list-compact" data-task-list="${list}">${tasks.map((item,i)=>`<div class="day-check-row day-task-row ${item.done?'is-done':''}" data-task-index="${i}"><label class="day-task-label"><input type="checkbox" ${item.done?'checked':''} onchange="toggleConventionTask('${conventionId}','${list}',${i},this.checked)"><span>${esc(item.text)}</span></label><div class="task-inline-actions"><button title="Move up" aria-label="Move task up" type="button" onclick="moveConventionTask('${conventionId}','${list}',${i},-1)" ${i===0?'disabled':''}>↑</button><button title="Move down" aria-label="Move task down" type="button" onclick="moveConventionTask('${conventionId}','${list}',${i},1)" ${i===tasks.length-1?'disabled':''}>↓</button><button title="Edit task" aria-label="Edit task" type="button" onclick="editConventionTask('${conventionId}','${list}',${i})">✎</button><button title="Delete task" aria-label="Delete task" type="button" class="remove" onclick="deleteConventionTask('${conventionId}','${list}',${i})">×</button></div></div>`).join('')||'<p class="smalltext">No tasks. Add your first one below.</p>'}</div>`;
+ return `<div class="day-checklist task-list-compact" data-day-scroll-key="${esc(conventionId)}:${list}" data-task-list="${list}">${tasks.map((item,i)=>`<div class="day-check-row day-task-row ${item.done?'is-done':''}" data-task-index="${i}"><label class="day-task-label"><input type="checkbox" ${item.done?'checked':''} onchange="toggleConventionTask('${conventionId}','${list}',${i},this.checked)"><span>${esc(item.text)}</span></label><div class="task-inline-actions"><button title="Move up" aria-label="Move task up" type="button" onclick="moveConventionTask('${conventionId}','${list}',${i},-1)" ${i===0?'disabled':''}>↑</button><button title="Move down" aria-label="Move task down" type="button" onclick="moveConventionTask('${conventionId}','${list}',${i},1)" ${i===tasks.length-1?'disabled':''}>↓</button><button title="Edit task" aria-label="Edit task" type="button" onclick="editConventionTask('${conventionId}','${list}',${i})">✎</button><button title="Delete task" aria-label="Delete task" type="button" class="remove" onclick="deleteConventionTask('${conventionId}','${list}',${i})">×</button></div></div>`).join('')||'<p class="smalltext">No tasks. Add your first one below.</p>'}</div>`;
 }
 
+// Preserve nested checklist scrolling when a data/sync update redraws Day.
+function renderDayWorkspace(root){
+ const html=day();
+ const lists=Array.from(root.querySelectorAll('[data-day-scroll-key]'));
+ // A sync notification with no visible changes must not interrupt a swipe.
+ if(lists.length&&root.__dayMarkup===html)return;
+ const positions=new Map(lists.map(el=>[el.dataset.dayScrollKey,{top:el.scrollTop,left:el.scrollLeft}]));
+ root.innerHTML=html;
+ root.__dayMarkup=html;
+ root.querySelectorAll('[data-day-scroll-key]').forEach(el=>{
+  const position=positions.get(el.dataset.dayScrollKey);
+  if(position){el.scrollTop=position.top;el.scrollLeft=position.left;}
+ });
+}
 function dayPreparationWorkspace(c,selected){
  if(!c)return "";
  ensureDayChecklistData(c);
@@ -2466,7 +2480,7 @@ function dayPreparationWorkspace(c,selected){
   </div>
   ${tab==="precon"?`<div class="day-workspace-panel">
    <div class="sectionhead"><div><h3>Packing checklist</h3><p class="smalltext">Your existing convention packing template.</p></div><span class="tag" id="packingTaskProgress">${packing.filter(x=>x.done).length}/${packing.length}</span></div>
-   <div class="day-checklist">${packing.map((item,i)=>`<label class="day-check-row"><input type="checkbox" ${item.done?"checked":""} onchange="togglePackingItem('${selected}',${i},this.checked)"><span>${esc(item.text)}</span></label>`).join("")||'<p class="smalltext">No packing items yet. Add items through the checklist template in Convention Hub.</p>'}</div>
+   <div class="day-checklist" data-day-scroll-key="${esc(selected)}:packing">${packing.map((item,i)=>`<label class="day-check-row"><input type="checkbox" ${item.done?"checked":""} onchange="togglePackingItem('${selected}',${i},this.checked)"><span>${esc(item.text)}</span></label>`).join("")||'<p class="smalltext">No packing items yet. Add items through the checklist template in Convention Hub.</p>'}</div>
    <div class="sectionhead day-task-heading"><div><h3>Before you leave</h3><p class="smalltext">Tasks to complete before travelling to the convention.</p></div><span class="tag" data-task-progress="preCon">${preDone}/${c.preConTasks.length}</span></div>
    ${conventionTaskRows(c,selected,'preCon')}
    <div class="task-actions"><button class="btn secondary small" onclick="addConventionTask('${selected}','preCon')">＋ Add task</button><button class="btn secondary small" onclick="saveConventionTaskTemplate('${selected}','preCon')">Save as default template</button></div>
