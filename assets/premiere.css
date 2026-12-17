@@ -295,3 +295,18 @@ body[data-theme] .eventTile .countdown-live{color:var(--green)}
 body[data-theme] .nextEvent [class*=countdown]{color:#efd195}
 body[data-theme] .nextRelease button.btn.secondary{padding:10px}
 @media(max-width:700px){.vaultMark{width:40%;font-size:115px;opacity:.62}.vaultMark:before{width:132px}.vaultMark:after{width:150px}}
+/* The guest placeholder spans the lineup, even with no confirmed guests. */
+body[data-theme] .tag{background:var(--softblue);color:var(--blue)}
+.convention-poster-guests>.empty{grid-column:1/-1;min-width:0;padding:9px 0;border:none;text-align:left;overflow-wrap:anywhere}
+.convention-poster:has(.convention-poster-guests>.empty){padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.convention-poster:has(.convention-poster-guests>.empty) .sectionhead{margin:0;flex:1 1 190px}
+.convention-poster:has(.convention-poster-guests>.empty) :is(.tag,.smalltext,.eyebrow){display:none}
+.convention-poster:has(.convention-poster-guests>.empty) h2{font-size:17px}
+.convention-poster-guests:has(>.empty){display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.convention-poster-avatar{background:var(--panel);border-color:var(--line)}
+.day-check-row:has(input:checked) span{text-decoration:line-through;color:var(--muted)}
+body[data-theme] .vault-select-panel [aria-selected=true]{color:var(--blue);background:var(--softblue)}
+body[data-theme] .modal .modalhead{background:var(--card)}
+body[data-theme] .day-workspace .day-checklist .day-check-row{overflow-wrap:anywhere}
+body[data-theme] .schedule-item .schedule-kind{color:var(--blue)}
+@media(max-width:700px){.ribbon{max-height:30dvh;overflow:auto}.convention-poster-guests:has(>.empty){width:100%;justify-content:space-between}.convention-poster-guests:has(>.empty) .btn{width:auto!important}}
