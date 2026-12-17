@@ -285,3 +285,13 @@ body[data-theme] #main .topic-heading small{white-space:normal}
  .vlist .details .smalltext{font-size:11px}
 }
 @media(max-width:370px){.brand .muted{display:none}.topright #syncStatus{display:none!important}}
+.vaultMark{position:absolute;inset:0 0 0 auto;width:48%;display:grid;place-items:center;overflow:hidden;font:italic 180px Georgia,serif;color:#f2d394;background:radial-gradient(ellipse at 70% 48%,#594356,transparent 71%)}
+.vaultMark:before,.vaultMark:after{content:'';position:absolute;border:1px solid #edc9906b;width:220px;aspect-ratio:1;transform:rotate(45deg);border-radius:8px}
+.vaultMark:after{width:242px;border-color:#edc9903d}
+body[data-theme] .bar{background:var(--line)}
+body[data-theme] .day-workspace-tabs button.active,body[data-theme] .hub-filter-bar button.active,body[data-theme] .kpi-tabs button.active{background:var(--action);color:var(--on);border-color:transparent}
+body[data-theme] .eventState{font-size:12px}
+body[data-theme] .eventTile .countdown-live{color:var(--green)}
+body[data-theme] .nextEvent [class*=countdown]{color:#efd195}
+body[data-theme] .nextRelease button.btn.secondary{padding:10px}
+@media(max-width:700px){.vaultMark{width:40%;font-size:115px;opacity:.62}.vaultMark:before{width:132px}.vaultMark:after{width:150px}}

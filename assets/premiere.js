@@ -29,9 +29,9 @@ function syncBadge(label){
  el.innerHTML=(busy?icon('sync'):ok?icon('check'):'')+esc(label);
 }
 function decorate(root){
- const keys={'＋':'plus','🎬':'episodes','🎥':'episodes','🎲':'game','🧳':'list','👤':'guests','⚙':'tools','✏':'edit','📝':'edit','📊':'kpis','📍':'venues','✨':'star','▶':'play','🔍':'search','📅':'day','⭐':'star','💶':'budget','☷':'interview','✧':'hub','◎':'interview','✦':'star','✅':'check'};
- for(const el of root.querySelectorAll('button,.eyebrow')){
-  const t=el.firstChild;if(t?.nodeType!==3)continue;
+ const keys={'🔎':'search','🚪':'venues','🖼':'grid','✈':'venues','🎤':'interview','🔗':'arrow','👥':'guests','▣':'episodes','🔊':'interview','☆':'star','★':'star','＋':'plus','🎬':'episodes','🎥':'episodes','🎲':'game','🧳':'list','👤':'guests','⚙':'tools','✏':'edit','📝':'edit','📊':'kpis','📍':'venues','✨':'star','▶':'play','🔍':'search','📅':'day','⭐':'star','💶':'budget','☷':'interview','✧':'hub','◎':'interview','✦':'star','✅':'check'};
+ for(const el of root.querySelectorAll('button,.eyebrow,h2,h3')){
+  const t=el.firstChild;if(t?.nodeType!==3||el.querySelector('.vi'))continue;
   const k=Array.from(t.data.trimStart())[0];if(!keys[k]||t.data.trim()===k)continue;
   t.data=t.data.trimStart().slice(k.length).replace(/^\uFE0F/,'');
   el.insertAdjacentHTML('afterbegin',icon(keys[k]));
@@ -123,7 +123,7 @@ function episodeMenu(id){
 }
 function episodes(){
  const all=[...db.episodes].sort((a,b)=>b.number-a.number);
- return `<section class="hero"><div><div class="eyebrow">Production</div><h1>Episodes</h1><p class="sub">${all.filter(e=>stageOf(e)!==10&&isInterviewPlanned(e)).length} interviews planned · ${all.filter(e=>stageOf(e)!==10&&!isInterviewPlanned(e)).length} invited only</p></div><button class="btn blue" onclick="newEpisode()">＋ New episode</button></section>
+ return `<section class="hero"><div><div class="eyebrow">Production</div><h1>Episodes</h1><p class="sub">Interviews planned · ${all.filter(e=>stageOf(e)!==10&&isInterviewPlanned(e)).length} · ${all.filter(e=>stageOf(e)!==10&&!isInterviewPlanned(e)).length} invited only</p></div><button class="btn blue" onclick="newEpisode()">＋ New episode</button></section>
  <div class="switcher">${[['gallery','grid','Grid'],['list','list','List'],['kanban','board','Board']].map(([mode,k,l])=>`<button aria-pressed="${mode===episodesMode}" onclick="setEpisodesMode('${mode}')">${icon(k)} ${l}</button>`).join('')}</div>
  ${!all.length?'<p class="empty">Create your first episode to start production.</p>':episodesMode==='kanban'?`<div class="episode-kanban">${STAGES.map(([s,label])=>{
  const cards=all.filter(e=>stageOf(e)===s);
@@ -162,16 +162,17 @@ function home(){
  const upcoming=conventionDateGroups().upcoming[0],release=active[0];
  const priorities=[...active].sort((a,b)=>String(deadline(a)).localeCompare(deadline(b)));
  const guest=priorities.filter(e=>[0,20,1].includes(stageOf(e))&&isInterviewPlanned(e)&&filmingDate(e)>=todayKey()).sort((a,b)=>(filmingDate(a)+(a.time||'24')).localeCompare(filmingDate(b)+(b.time||'24')))[0];
+ const recent=[...db.episodes].filter(e=>stageOf(e)===8).sort((a,b)=>b.number-a.number)[0];
  const featured=guest||release,last=topicEpisode(localStorage.getItem('vaultLastEdit'));
  const hour=new Date().getHours(),greeting=hour<12?'morning':hour<18?'afternoon':'evening';
  const stats=[['Episodes',db.episodes.length],['In production',active.length],['Published',db.episodes.filter(e=>stageOf(e)===8).length],['Guests',db.guests.length]];
  const remaining=release?STAGES.slice(STAGES.findIndex(([id])=>id===stageOf(release)),6).map(([id])=>tasksByStage[id]):[];
  return `<div class="greeting"><h2>Good ${greeting}, Saad</h2><span>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</span></div>
- <div class="heroPair"><section class="feature">${featured?art(featured):''}<div class="featureCopy"><div class="kicker">${guest?'Next interview':featured?'In production':'The Vault'} ${featured?' / EP '+featured.number:''}</div>
+ <div class="heroPair"><section class="feature">${featured?art(featured):'<div class="vaultMark" aria-hidden="true">V</div>'}<div class="featureCopy"><div class="kicker">${guest?'Next interview':featured?'In production':'The Vault'} ${featured?' / EP '+featured.number:''}</div>
  <h1>${esc(featured?.guest||'Your next conversation')}</h1>
  <p>${guest?esc([conv(guest.conventionId)?.name,fmt(filmingDate(guest)),guest.time].filter(Boolean).join(' · ')):release?tasksByStage[stageOf(release)]:'Start with an episode or a guest.'}</p>
  <button class="btn blue" onclick="${featured?`openScheduledInterview('${esc(featured.id)}')`:'newEpisode()'}">${icon(featured?'interview':'plus')} ${featured?'Open Studio':'New episode'}</button></div></section>
- <section class="card nextRelease"><div class="kicker">Next publication</div>${release?`<button onclick="openEpisode('${esc(release.id)}')">${art(release,true)}<strong>${esc(release.guest)}</strong><span>${until(release.date)} · ${fmt(release.date)}</span></button><details><summary>${remaining.length} tasks left</summary>${remaining.map(t=>`<div>${t}</div>`).join('')}</details>`:'<p>No pending releases.</p>'}</section></div>
+ <section class="card nextRelease"><div class="kicker">${!release&&recent?'Latest publication':'Next publication'}</div>${release?`<button onclick="openEpisode('${esc(release.id)}')">${art(release,true)}<strong>${esc(release.guest)}</strong><span>${until(release.date)} · ${fmt(release.date)}</span></button><details><summary>${remaining.length} tasks left</summary>${remaining.map(t=>`<div>${t}</div>`).join('')}</details>`:recent?`<button onclick="openEpisode('${esc(recent.id)}')">${art(recent,true)}<strong>${esc(recent.guest)}</strong><span>Published · ${fmt(recent.date)}</span></button>`:'<p>No pending releases.</p><button class="btn secondary" onclick="newEpisode()">Plan a release</button>'}</section></div>
  <section class="metrics">${stats.map(([name,n])=>`<div><b data-count="${n}">${n}</b><span>${name}</span></div>`).join('')}</section>
  <div class="daily"><section class="card"><div class="sectionhead"><h2>Today's priorities</h2><button class="btn secondary small" onclick="go('episodes')">All episodes ${icon('arrow')}</button></div>
  ${priorities.slice(0,4).map(e=>`<button class="taskline" onclick="openEpisode('${esc(e.id)}')"><span>#${e.number}</span><div><b>${esc(e.guest)}</b><small>${tasksByStage[stageOf(e)]}</small></div><small>${until(deadline(e))}</small></button>`).join('')||'<p class="smalltext">No open tasks.</p>'}
@@ -185,7 +186,7 @@ function conventionTile(c,lineup,es,done,cancel){
  const rate=Math.round(tasks.filter(t=>t.done).length*100/(tasks.length||1));
  return `<article class="card eventTile">
  ${conventionArt(c)}<div class="sectionhead"><div class="kicker">${esc(org(c.organizerId))}</div><button class="btn secondary small" onclick="editConvention('${id}')">${icon('edit')} Edit</button></div>
- <h2>${esc(c.name)}</h2><div class="smalltext">${esc(conventionDateLabel(c))} · ${es.length} interviews</div>
+ <h2>${esc(c.name)}</h2><div class="smalltext">${esc(conventionDateLabel(c))} · ${es.length} interview${es.length===1?"":"s"}</div>
  <div class="eventState">${c.startDate?conventionCountdown(c):''}${lineup.length?portraits(lineup):'<span>No guests added yet</span>'}</div>
  <details><summary>${lineup.length} guests · ${rate}% prepared</summary>
  <progress aria-label="Preparation" max="100" value="${rate}"></progress><p>${done} published · ${cancel} cancelled · ${es.length-done-cancel} active</p>
@@ -206,21 +207,29 @@ function dayRibbon(c,day){
 }
 function refreshRibbon(){
  const el=document.querySelector('.ribbon');if(!el)return;
- const c=conv(el.dataset.event),day=el.dataset.day,slots=dayScheduleData(c.id,day).filter(x=>x.time);
+ const c=conv(el.dataset.event),day=el.dataset.day;if(!c)return;const slots=dayScheduleData(c.id,day).filter(x=>x.time);
  flagClashes(slots);
  const today=plannerDate(c,day),live=today===todayKey(),time=new Date().toTimeString().slice(0,5);
  const current=live&&slots.find(x=>x.time<=time&&(x.endTime>time||x.endTime<x.time)),next=slots.find(x=>!today||today>todayKey()||(live&&x.time>time));
  const title=e=>e?esc(e.time+' · '+e.title):'—';
  byId('nowNext').innerHTML=`<span><b>${live?'Now':day}</b> ${live?title(current):fmt(today)}</span><span><b>Next</b> ${title(next)}</span>`;
  const rail=el.querySelector('.slotRail');
- if(!rail.children.length)slots.forEach((s,i)=>{
+ if(!rail.children.length)slots.forEach(s=>{
   const b=document.createElement('button');b.className=s.clash?'collision':'';b.textContent=(s.clash?'Conflict · ':'')+s.time+' '+s.title;
   b.onclick=()=>{const row=Array.from(document.querySelectorAll('[data-slot]')).find(el=>el.dataset.slot===String(s.id));row?.scrollIntoView({block:'center',behavior:reduced()?'instant':'smooth'})};rail.appendChild(b);
  });
 }
+function dayDefault(){
+ const {upcoming,undated,past}=conventionDateGroups();
+ return upcoming[0]||undated[0]||past[0];
+}
+function eventDay(c){
+ if(!c?.startDate)return 'Saturday';
+ return plannerDate(c,'Sunday')===todayKey()||new Date(c.startDate+'T12:00:00').getDay()===0?'Sunday':'Saturday';
+}
 function chooseDay(){
- const c=conventionDateGroups().upcoming[0];window.dayConvention=c?.id||nextConventionId();
- window.dayMode=c&&c.startDate&&addReleaseDays(c.startDate,1)===todayKey()?'Sunday':'Saturday';
+ const c=dayDefault();window.dayConvention=c?.id||'';
+ window.dayMode=eventDay(c);
 }
 function autoDay(){
  const c=conventionDateGroups().upcoming[0],key=todayKey();

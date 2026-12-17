@@ -2,7 +2,8 @@
 let liveCue=null,gameReturn=null,wakeHandle=null;
 function countdown(el,id){
  const e=topicEpisode(id);if(!e)return;
- const minutes=Number(e.cueMinutes)||parseFloat(e.duration)||7;
+ const configured=Number(e.cueMinutes)||parseFloat(e.duration);
+ const minutes=Number.isFinite(configured)&&configured>0?configured:7;
  const remaining=Math.ceil((minutes*60000-timerElapsed(timerStore()[id]))/1000);
  const n=Math.abs(remaining);
  el.textContent=(remaining<0?'+':'')+String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -23,6 +24,7 @@ function momentsPanel(e){
 async function setAwake(on){
  if(!liveCue)return;
  const session=liveCue;
+ if(on&&!navigator.wakeLock){cueMessage('Screen lock unavailable on this device');return}
  session.awake=on;
  if(!on){wakeHandle?.release();wakeHandle=null}
  else try{
