@@ -139,9 +139,9 @@ function deadline(e){
  if(stageOf(e)===3&&e.editDate)return e.editDate;
  const d=filmingDate(e);return [0,20,1].includes(stageOf(e))&&d?d:e.date;
 }
-function until(date){
+function until(date,referenceDay=todayKey()){
  if(!episodeScheduleDate(date))return 'TBD';
- const days=Math.round((Date.parse(date)-Date.parse(todayKey()))/86400000);
+ const days=Math.round((Date.parse(date)-Date.parse(referenceDay))/86400000);
  return days<0?`${-days}d overdue`:days===0?'Today':days===1?'Tomorrow':`In ${days} days`;
 }
 function portraits(guests){
@@ -172,14 +172,14 @@ function home(){
  <h1>${esc(featured?.guest||'Your next conversation')}</h1>
  <p>${guest?esc([conv(guest.conventionId)?.name,fmt(filmingDate(guest)),guest.time].filter(Boolean).join(' · ')):release?tasksByStage[stageOf(release)]:'Start with an episode or a guest.'}</p>
  <button class="btn blue" onclick="${featured?`openScheduledInterview('${esc(featured.id)}')`:'newEpisode()'}">${icon(featured?'interview':'plus')} ${featured?'Open Studio':'New episode'}</button></div></section>
- <section class="card nextRelease"><div class="kicker">${!release&&recent?'Latest publication':'Next publication'}</div>${release?`<button onclick="openEpisode('${esc(release.id)}')">${art(release,true)}<strong>${esc(release.guest)}</strong><span>${until(release.date)} · ${fmt(release.date)}</span></button><details><summary>${remaining.length} tasks left</summary>${remaining.map(t=>`<div>${t}</div>`).join('')}</details>`:recent?`<button onclick="openEpisode('${esc(recent.id)}')">${art(recent,true)}<strong>${esc(recent.guest)}</strong><span>Published · ${fmt(recent.date)}</span></button>`:'<p>No pending releases.</p><button class="btn secondary" onclick="newEpisode()">Plan a release</button>'}</section></div>
+ <section class="card nextRelease"><div class="kicker">${!release&&recent?'Latest publication':'Next publication'}</div>${release?`<button onclick="openEpisode('${esc(release.id)}')">${art(release,true)}<strong>${esc(release.guest)}</strong><span>${until(release.date,releaseWindow().day)} · ${fmt(release.date)} · 18:30 Paris</span></button><details><summary>${remaining.length} tasks left</summary>${remaining.map(t=>`<div>${t}</div>`).join('')}</details>`:recent?`<button onclick="openEpisode('${esc(recent.id)}')">${art(recent,true)}<strong>${esc(recent.guest)}</strong><span>Published · ${fmt(recent.date)}</span></button>`:'<p>No pending releases.</p><button class="btn secondary" onclick="newEpisode()">Plan a release</button>'}</section></div>
  <section class="metrics">${stats.map(([name,n])=>`<div><b data-count="${n}">${n}</b><span>${name}</span></div>`).join('')}</section>
  <div class="daily"><section class="card"><div class="sectionhead"><h2>Today's priorities</h2><button class="btn secondary small" onclick="go('episodes')">All episodes ${icon('arrow')}</button></div>
  ${priorities.slice(0,4).map(e=>`<button class="taskline" onclick="openEpisode('${esc(e.id)}')"><span>#${e.number}</span><div><b>${esc(e.guest)}</b><small>${tasksByStage[stageOf(e)]}</small></div><small>${until(deadline(e))}</small></button>`).join('')||'<p class="smalltext">No open tasks.</p>'}
  ${last?`<button class="resume" onclick="openEpisode('${esc(last.id)}')">Resume editing · ${esc(last.guest)} ${icon('arrow')}</button>`:''}</section>
  <section class="card nextEvent">${upcoming?`${conventionArt(upcoming)}<div class="kicker">${esc(org(upcoming.organizerId))}</div><h2>${esc(upcoming.name)}</h2>${conventionCountdown(upcoming)}${portraits(db.guests.filter(g=>upcoming.guestIds?.includes(g.id)))}<button class="btn secondary" onclick="goToConventionDay('${esc(upcoming.id)}')">View day ${icon('arrow')}</button>`:'<h2>No upcoming dates</h2><button class="btn secondary" onclick="editConvention()">Add convention</button>'}</section></div>
  <section class="card strip"><h2>Next seven days</h2>${weekView(active)}</section>
- <section class="card strip"><h2>Release timeline</h2><div class="releases">${active.map(e=>`<button onclick="openEpisode('${esc(e.id)}')"><small>${fmt(e.date)} · #${e.number}</small><strong>${esc(e.guest)}</strong>${badge(e)}</button>`).join('')||'No pending releases'}</div></section>`;
+ <section class="card strip"><h2>Release timeline</h2><p class="smalltext">18:30 Paris time</p><div class="releases">${active.map(e=>`<button onclick="openEpisode('${esc(e.id)}')"><small>${fmt(e.date)} · #${e.number}</small><strong>${esc(e.guest)}</strong>${badge(e)}</button>`).join('')||'No pending releases'}</div></section>`;
 }
 function conventionTile(c,lineup,es,done,cancel){
  const id=esc(c.id),tasks=[...(db.checklistTemplate||[]).map((_,i)=>({done:c.checklist?.[i]})),...(c.preConTasks||db.taskTemplates?.preCon||DEFAULT_PRECON_TASKS),...(c.setupTasks||db.taskTemplates?.setup||DEFAULT_SETUP_TASKS)];
